@@ -1,0 +1,36 @@
+# secrets: NEVER commit these
+.env
+*.key
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# editor
+.idea/
+.vscode/
+
+# datasets and training output (too big, not for GitHub)
+ml/raw/
+ml/data/
+ml/results/
+ml/pretrained/
+ml/models/*.keras
+ml/models/checkpoints/
+
+# model files (too big; share them another way)
+*.onnx
+*.plan
+*.engine
+
+# app (React Native)
+node_modules/
+app/android/.gradle/
+app/android/build/
+app/ios/Pods/
+
+# OS junk
+.DS_Store
+Thumbs.db
