@@ -1,62 +1,63 @@
+"""Prepare (and on the GPU machine, run) TAO classification_pyt with the TAO CLI."""
 import argparse
-import datetime
-import json
+import shutil
 import subprocess
 import sys
 
-from common import (DATA, EPOCHS, PRETRAINED, RESULTS, SPECS, build_spec, class_names,
-                    find_pretrained, run_tao, write_mounts, write_spec)
+import tao_config as cfg
+from common import DATA, IMG_EXT, PRETRAINED, ROOT, class_names
 
 
-def git_commit():
-    try:
-        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"],
-                                       text=True, stderr=subprocess.DEVNULL).strip()
-    except Exception:
-        return "unknown"
+def fail(msg):
+    sys.exit(f"STOP: {msg}")
+
+
+def preflight(need_weights):
+    classes = class_names()
+    for split in ("train", "val", "test"):
+        d = DATA / split
+        folders = sorted(p.name for p in d.iterdir() if p.is_dir()) if d.exists() else []
+        if folders != sorted(classes):
+            fail(f"ml/data/{split} does not match classes.txt. Run split_photos.py again.")
+        n = sum(1 for p in d.rglob("*") if p.suffix.lower() in IMG_EXT)
+        print(f"{split}: {n} images in {len(folders)} classes")
+    weights = PRETRAINED / cfg.WEIGHTS_FILE
+    if not weights.exists():
+        msg = f"pretrained weights not found: {weights}"
+        if need_weights:
+            fail(msg)
+        print("NOTE:", msg, "(needed on the GPU machine)")
+    return classes
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Fine-tune a classifier with NVIDIA TAO")
-    ap.add_argument("--epochs", type=int, default=EPOCHS)
-    ap.add_argument("--dry-run", action="store_true",
-                    help="only create spec + mounts, do not start training")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("action", nargs="?", choices=["prepare", "train", "evaluate", "export"],
+                    default="prepare")
+    ap.add_argument("--name", default="run1", help="name of this training run")
+    ap.add_argument("--freeze", action="store_true", help="train only the classification head")
+    ap.add_argument("--epochs", type=int, default=cfg.EPOCHS)
+    ap.add_argument("--root", default=str(ROOT), help="project folder ON THE GPU MACHINE")
     args = ap.parse_args()
 
-    if not (DATA / "train").exists():
-        sys.exit("ml/data/train missing. Run split_photos.py first.")
+    classes = preflight(need_weights=args.action == "train")
+    spec = cfg.write_spec(len(classes), args.name, args.freeze, args.epochs)
+    mounts = cfg.write_mounts_template(args.root)
+    cmd = ["tao", "model", "classification_pyt", args.action if args.action != "prepare" else "train",
+           "-e", f"{cfg.C_SPECS}/{spec.name}"]
 
-    for d in (SPECS, RESULTS, PRETRAINED):
-        d.mkdir(parents=True, exist_ok=True)
-
-    classes = class_names()
-    spec_path = write_spec("train.yaml", build_spec(len(classes), epochs=args.epochs))
-    mounts_file = write_mounts()
-
-    pretrained = find_pretrained()
-    (RESULTS / "run_info.json").write_text(json.dumps({
-        "started": datetime.datetime.now().isoformat(timespec="seconds"),
-        "git_commit": git_commit(),
-        "classes": classes,
-        "epochs": args.epochs,
-        "pretrained": str(pretrained) if pretrained else None,
-    }, indent=2), encoding="utf-8")
-
-    print(f"Classes ({len(classes)}): {', '.join(classes)}")
-    print(f"Spec:    {spec_path}")
-    print(f"Mounts:  {mounts_file}")
-    print(f"Pretrained weights: {pretrained or 'NONE found in ml/pretrained/'}")
-    if pretrained is None:
-        print("WARNING: no pretrained weights. Download the classification backbone from "
-              "NGC (catalog.ngc.nvidia.com, search 'pretrained classification tf2', "
-              "efficientnet_b0) into ml/pretrained/, otherwise accuracy will be poor.")
-
-    if args.dry_run:
-        print("Dry run finished. Nothing was trained.")
+    print(f"\nClasses ({len(classes)}): {', '.join(classes)}")
+    print(f"Config written:  {spec}")
+    print(f"Mounts template: {mounts}")
+    print("Command:        ", " ".join(cmd))
+    if args.action == "prepare":
+        print("\nPrepared. Nothing was trained.")
         return
-    run_tao("train", spec_path)
-    print(f"\nTraining finished. Checkpoints and logs: {RESULTS / 'train'}")
-    print("Next: python ml/scripts/evaluate.py")
+    if shutil.which("tao") is None:
+        fail("the 'tao' command was not found on this machine")
+    (ROOT / "ml" / "results").mkdir(parents=True, exist_ok=True)
+    print("Mounts installed:", cfg.install_mounts(args.root))
+    subprocess.run(cmd, check=True)
 
 
 if __name__ == "__main__":

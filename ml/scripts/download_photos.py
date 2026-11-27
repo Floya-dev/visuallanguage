@@ -27,6 +27,16 @@ CLASSES = {
     "tree":  ["Tree"],
 }
 
+
+def flag(det, name):
+    """Read an Open Images yes/no attribute (e.g. IsGroupOf) in either storage style."""
+    value = getattr(det, name, None)
+    if value is None:
+        attr = det.attributes.get(name)
+        value = getattr(attr, "value", attr)
+    return bool(value)
+
+
 for folder, labels in CLASSES.items():
     out = RAW / folder
     out.mkdir(parents=True, exist_ok=True)
@@ -49,20 +59,26 @@ for folder, labels in CLASSES.items():
         print(f"FAILED {folder}: {e}")
         continue
 
+    # find the field that holds the boxes, whatever it is called
+    det_fields = list(ds.get_field_schema(embedded_doc_type=fo.Detections).keys())
+    if not det_fields:
+        print(f"FAILED {folder}: no detection field. Fields are: {list(ds.get_field_schema().keys())}")
+        continue
+    field = det_fields[0]
+
     saved = 0
     for sample in ds:
         if saved >= PER_CLASS:
             break
-        if sample.detections is None:
+        dets = sample[field]
+        if dets is None:
             continue
 
         best, best_area = None, 0
-        for d in sample.detections.detections:
+        for d in dets.detections:
             if d.label not in labels:
                 continue
-            group = d.attributes.get("IsGroupOf")
-            depiction = d.attributes.get("IsDepiction")
-            if (group and group.value) or (depiction and depiction.value):
+            if flag(d, "IsGroupOf") or flag(d, "IsDepiction"):
                 continue
             x, y, w, h = d.bounding_box
             if w * h > best_area:

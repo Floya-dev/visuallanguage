@@ -11,8 +11,11 @@ import numpy as np
 from PIL import Image
 from sklearn.metrics import average_precision_score, confusion_matrix
 
-from common import (DATA, IMG_EXT, IMG_SIZE, MEAN, RESULTS, SPECS, STD, build_spec,
-                    class_names, run_tao, write_spec)
+from common import DATA, IMG_EXT, IMG_SIZE, MEAN, STD, class_names
+from common import RESULTS as ALL_RESULTS
+
+NAME = sys.argv[sys.argv.index("--name") + 1] if "--name" in sys.argv else "run1"
+RESULTS = ALL_RESULTS / NAME          # every run has its own folder
 
 ONNX_PATH = RESULTS / "model.onnx"
 
@@ -156,6 +159,7 @@ def main():
     ap.add_argument("--checkpoint", help="TAO checkpoint (default: latest epoch)")
     ap.add_argument("--onnx", help="use an existing ONNX file, skip TAO steps")
     ap.add_argument("--skip-tao", action="store_true")
+    ap.add_argument("--name", default="run1")
     args = ap.parse_args()
 
     classes = class_names()
