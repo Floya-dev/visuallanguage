@@ -1,0 +1,23 @@
+{
+  "Mounts": [
+    {
+      "source": "C:\\Users\\HP Pavilion GL\\PycharmProjects\\PythonProject\\ml\\data",
+      "destination": "/workspace/data"
+    },
+    {
+      "source": "C:\\Users\\HP Pavilion GL\\PycharmProjects\\PythonProject\\ml\\specs",
+      "destination": "/workspace/specs"
+    },
+    {
+      "source": "C:\\Users\\HP Pavilion GL\\PycharmProjects\\PythonProject\\ml\\results",
+      "destination": "/workspace/results"
+    },
+    {
+      "source": "C:\\Users\\HP Pavilion GL\\PycharmProjects\\PythonProject\\ml\\pretrained",
+      "destination": "/workspace/pretrained"
+    }
+  ],
+  "DockerOptions": {
+    "shm_size": "16G"
+  }
+}

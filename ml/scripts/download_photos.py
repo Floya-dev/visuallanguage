@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import sys
 import fiftyone as fo
 import fiftyone.zoo as foz
 from PIL import Image
@@ -27,6 +28,9 @@ CLASSES = {
     "tree":  ["Tree"],
 }
 
+# optional: python ml/scripts/download_photos.py cat dog  -> only those classes
+if len(sys.argv) > 1:
+    CLASSES = {k: v for k, v in CLASSES.items() if k in sys.argv[1:]}
 
 def flag(det, name):
     """Read an Open Images yes/no attribute (e.g. IsGroupOf) in either storage style."""
