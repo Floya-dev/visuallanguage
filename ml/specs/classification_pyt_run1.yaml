@@ -1,0 +1,82 @@
+results_dir: /workspace/results/run1
+model:
+  backbone:
+    type: c_radio_v2_vit_large_patch16
+    pretrained_backbone_path: /workspace/pretrained/c_radio_v2_l.safetensors
+    freeze_backbone: false
+  head:
+    type: TAOLinearClsHead
+    binary: false
+    in_channels: 3072
+    topk:
+    - 1
+    - 3
+    loss:
+      type: CrossEntropyLoss
+      label_smooth_val: 0.0
+dataset:
+  dataset: CLDataset
+  root_dir: /workspace/data
+  num_classes: 15
+  img_size: 224
+  batch_size: 16
+  workers: 4
+  augmentation:
+    random_flip:
+      vflip_probability: 0
+      hflip_probability: 0.5
+      enable: true
+    random_rotate:
+      enable: false
+    random_color:
+      brightness: 0.4
+      contrast: 0.4
+      saturation: 0.4
+      enable: true
+    random_erase:
+      enable: true
+    random_aug:
+      enable: true
+    with_scale_random_crop:
+      enable: false
+    with_random_crop: true
+    with_random_blur: false
+    mixup_cutmix: false
+  train_dataset:
+    images_dir: /workspace/data/train
+  val_dataset:
+    images_dir: /workspace/data/val
+  test_dataset:
+    images_dir: /workspace/data/test
+train:
+  num_gpus: 1
+  gpu_ids:
+  - 0
+  seed: 1234
+  num_epochs: 30
+  checkpoint_interval: 1
+  validation_interval: 1
+  optim:
+    monitor_name: val_loss
+    optim: adamw
+    lr: 1.0e-05
+    policy: linear
+    weight_decay: 0.01
+    warmup_epochs: 2
+  tensorboard:
+    enabled: true
+evaluate:
+  checkpoint: /workspace/results/run1/train/model_latest.pth
+  batch_size: 16
+  num_gpus: 1
+  gpu_ids:
+  - 0
+export:
+  gpu_id: 0
+  checkpoint: /workspace/results/run1/train/model_latest.pth
+  onnx_file: /workspace/results/run1/model.onnx
+  input_channel: 3
+  input_width: 224
+  input_height: 224
+  opset_version: 17
+  batch_size: -1

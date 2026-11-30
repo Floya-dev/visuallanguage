@@ -5,5 +5,103 @@
     "es": "bolso",
     "de": "Tasche",
     "fr": "sac"
+  },
+  "bed": {
+    "en": "bed",
+    "cs": "postel",
+    "es": "cama",
+    "de": "Bett",
+    "fr": "lit"
+  },
+  "bird": {
+    "en": "bird",
+    "cs": "pták",
+    "es": "pájaro",
+    "de": "Vogel",
+    "fr": "oiseau"
+  },
+  "book": {
+    "en": "book",
+    "cs": "kniha",
+    "es": "libro",
+    "de": "Buch",
+    "fr": "livre"
+  },
+  "cat": {
+    "en": "cat",
+    "cs": "kočka",
+    "es": "gato",
+    "de": "Katze",
+    "fr": "chat"
+  },
+  "chair": {
+    "en": "chair",
+    "cs": "židle",
+    "es": "silla",
+    "de": "Stuhl",
+    "fr": "chaise"
+  },
+  "cup": {
+    "en": "cup",
+    "cs": "hrnek",
+    "es": "taza",
+    "de": "Tasse",
+    "fr": "tasse"
+  },
+  "dog": {
+    "en": "dog",
+    "cs": "pes",
+    "es": "perro",
+    "de": "Hund",
+    "fr": "chien"
+  },
+  "horse": {
+    "en": "horse",
+    "cs": "kůň",
+    "es": "caballo",
+    "de": "Pferd",
+    "fr": "cheval"
+  },
+  "lamp": {
+    "en": "lamp",
+    "cs": "lampa",
+    "es": "lámpara",
+    "de": "Lampe",
+    "fr": "lampe"
+  },
+  "pants": {
+    "en": "pants",
+    "cs": "kalhoty",
+    "es": "pantalones",
+    "de": "Hose",
+    "fr": "pantalon"
+  },
+  "shirt": {
+    "en": "shirt",
+    "cs": "košile",
+    "es": "camisa",
+    "de": "Hemd",
+    "fr": "chemise"
+  },
+  "shoe": {
+    "en": "shoe",
+    "cs": "bota",
+    "es": "zapato",
+    "de": "Schuh",
+    "fr": "chaussure"
+  },
+  "table": {
+    "en": "table",
+    "cs": "stůl",
+    "es": "mesa",
+    "de": "Tisch",
+    "fr": "table"
+  },
+  "tree": {
+    "en": "tree",
+    "cs": "strom",
+    "es": "árbol",
+    "de": "Baum",
+    "fr": "arbre"
   }
 }
