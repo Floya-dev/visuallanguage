@@ -19,6 +19,8 @@ ml/results/
 ml/pretrained/
 ml/models/*.keras
 ml/models/checkpoints/
+ml/dist/
+ml/specs/tao_mounts.json
 
 # model files (too big; share them another way)
 *.onnx
