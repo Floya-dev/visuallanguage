@@ -23,9 +23,9 @@ C_DATA, C_SPECS = "/workspace/data", "/workspace/specs"
 C_RESULTS, C_PRETRAINED = "/workspace/results", "/workspace/pretrained"
 
 
-def build_spec(num_classes, name="run1", freeze=False, epochs=EPOCHS):
+def build_spec(num_classes, name="run1", freeze=False, epochs=EPOCHS, checkpoint=None):
     res = f"{C_RESULTS}/{name}"
-    ckpt = f"{res}/train/model_latest.pth"
+    ckpt = checkpoint or f"{res}/train/model_latest.pth"
     return {
         "results_dir": res,
         "model": {
@@ -95,11 +95,11 @@ def build_spec(num_classes, name="run1", freeze=False, epochs=EPOCHS):
     }
 
 
-def write_spec(num_classes, name="run1", freeze=False, epochs=EPOCHS):
+def write_spec(num_classes, name="run1", freeze=False, epochs=EPOCHS, checkpoint=None, spec_name=None):
     SPECS.mkdir(parents=True, exist_ok=True)
-    path = SPECS / f"classification_pyt_{name}.yaml"
+    path = SPECS / f"classification_pyt_{spec_name or name}.yaml"
     path.write_text(
-        yaml.safe_dump(build_spec(num_classes, name, freeze, epochs), sort_keys=False),
+        yaml.safe_dump(build_spec(num_classes, name, freeze, epochs, checkpoint), sort_keys=False),
         encoding="utf-8")
     return path
 

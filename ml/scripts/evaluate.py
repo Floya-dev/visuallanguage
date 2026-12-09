@@ -2,7 +2,10 @@ import argparse
 import csv
 import json
 import re
+import shutil
+import subprocess
 import sys
+from pathlib import Path, PurePosixPath
 
 import matplotlib
 matplotlib.use("Agg")
@@ -11,10 +14,11 @@ import numpy as np
 from PIL import Image
 from sklearn.metrics import average_precision_score, confusion_matrix
 
+import tao_config as cfg
 from common import DATA, IMG_EXT, IMG_SIZE, MEAN, STD, class_names
 from common import RESULTS as ALL_RESULTS
 
-NAME = sys.argv[sys.argv.index("--name") + 1] if "--name" in sys.argv else "run1"
+NAME = "run1"
 RESULTS = ALL_RESULTS / NAME          # every run has its own folder
 
 ONNX_PATH = RESULTS / "model.onnx"
@@ -58,6 +62,8 @@ def evaluate_onnx(onnx_file, classes):
     results, extras = {}, {}
     for split in ("val", "test"):
         items = load_split(split, classes)
+        if not items:
+            sys.exit(f"No images found in ml/data/{split}. Run split_photos.py first.")
         y = np.array([c for _, c in items])
         probs = []
         for i in range(0, len(items), batch):
@@ -154,7 +160,15 @@ def plot_history(rows):
     plt.close()
 
 
+def run_tao(action, spec_path):
+    if shutil.which("tao") is None:
+        sys.exit("The 'tao' command was not found. Use --onnx to evaluate an existing ONNX model.")
+    cmd = ["tao", "model", "classification_pyt", action, "-e", f"{cfg.C_SPECS}/{spec_path.name}"]
+    subprocess.run(cmd, check=True)
+
+
 def main():
+    global NAME, RESULTS, ONNX_PATH
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", help="TAO checkpoint (default: latest epoch)")
     ap.add_argument("--onnx", help="use an existing ONNX file, skip TAO steps")
@@ -162,6 +176,9 @@ def main():
     ap.add_argument("--name", default="run1")
     args = ap.parse_args()
 
+    NAME = args.name
+    RESULTS = ALL_RESULTS / NAME
+    ONNX_PATH = RESULTS / "model.onnx"
     classes = class_names()
     RESULTS.mkdir(parents=True, exist_ok=True)
     onnx_file = ONNX_PATH
@@ -169,14 +186,19 @@ def main():
     if args.onnx:
         onnx_file = args.onnx
     elif not args.skip_tao:
-        from pathlib import Path
-        ckpt = Path(args.checkpoint) if args.checkpoint else find_checkpoint()
+        ckpt = Path(args.checkpoint).resolve() if args.checkpoint else find_checkpoint().resolve()
         print("Checkpoint:", ckpt)
-        spec_path = write_spec("eval.yaml", build_spec(len(classes), checkpoint=ckpt))
-        run_tao("evaluate", spec_path)      # TAO's own evaluation (printed in the console)
-        run_tao("export", spec_path)        # -> ml/results/model.onnx
+        try:
+            relative_checkpoint = ckpt.relative_to(RESULTS.resolve())
+        except ValueError:
+            sys.exit(f"Checkpoint must be inside {RESULTS} so TAO can access it through the results mount.")
+        container_checkpoint = PurePosixPath(cfg.C_RESULTS) / NAME / PurePosixPath(*relative_checkpoint.parts)
+        spec_path = cfg.write_spec(
+            len(classes), NAME, checkpoint=str(container_checkpoint), spec_name=f"{NAME}_eval")
+        run_tao("evaluate", spec_path)
+        run_tao("export", spec_path)
 
-    if not ONNX_PATH.exists() and not args.onnx:
+    if not Path(onnx_file).exists():
         sys.exit("No ONNX model found. Run without --skip-tao or pass --onnx file.onnx")
 
     results, extras = evaluate_onnx(onnx_file, classes)

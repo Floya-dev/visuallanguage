@@ -1,5 +1,6 @@
 """Shared paths and settings."""
 import sys
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -11,9 +12,24 @@ PRETRAINED = ROOT / "ml" / "pretrained"
 DICTIONARY = ROOT / "assets" / "dictionary.json"
 
 SEED = 42
-SPLIT = (0.70, 0.15, 0.15)           # train / val / test
+SPLIT = (0.7000, 0.1500, 0.1500)           # train / val / test
 IMG_EXT = {".jpg", ".jpeg", ".png", ".bmp"}
 IMG_SIZE = 224
+OI_CROP_RE = re.compile(r"^(?:oi_)?[0-9a-f]{16}__\d+\.jpg$", re.IGNORECASE)
+COMMONS_IMAGE_RE = re.compile(r"^commons_\d+\.jpg$", re.IGNORECASE)
+
+
+def is_open_images_crop(path):
+    return bool(OI_CROP_RE.fullmatch(Path(path).name))
+
+
+def is_commons_image(path):
+    return bool(COMMONS_IMAGE_RE.fullmatch(Path(path).name))
+
+
+def is_downloaded_image(path):
+    return is_open_images_crop(path) or is_commons_image(path)
+
 
 # Preprocessing used by evaluate.py and the gateway for the ONNX model.
 # MUST match what TAO uses in training. Verify: ONNX accuracy from evaluate.py

@@ -17,7 +17,7 @@ model:
 dataset:
   dataset: CLDataset
   root_dir: /workspace/data
-  num_classes: 1
+  num_classes: 15
   img_size: 224
   batch_size: 16
   workers: 4
