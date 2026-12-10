@@ -3,7 +3,7 @@
 Point your phone camera at an object and instantly see and hear its name in a foreign
 language. The app teaches vocabulary through visual learning, instead of only translating.
 
-![checks](https://github.com/v1v1anka/object-teacher/actions/workflows/checks.yml/badge.svg)
+[![CodeQL](https://github.com/StudentTraineeCenter/visuallanguage/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/StudentTraineeCenter/visuallanguage/actions/workflows/github-code-scanning/codeql)
 
 ## How it works
 1. The camera takes a photo of an object.
